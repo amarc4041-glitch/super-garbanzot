@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rewards Zone - Earn & Redeem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <div class="max-w-md mx-auto bg-white shadow-lg rounded-xl p-4 mt-4">
+    <h1 class="text-2xl font-bold text-center text-blue-600">🎉 Rewards Zone</h1>
+    <div class="mt-4 flex justify-between">
+      <span class="font-semibold">Balance: </span>
+      <span id="balance">₹0</span>
+    </div>
+    <div class="mt-4">
+      <button onclick="claimReward()" class="w-full bg-green-500 text-white py-2 rounded-lg">Claim Daily Reward</button>
+    </div>
+    <div class="mt-6">
+      <h2 class="text-xl font-semibold mb-2">📋 Tasks</h2>
+      <ul id="taskList" class="space-y-2"></ul>
+    </div>
+    <div class="mt-6">
+      <h2 class="text-xl font-semibold mb-2">🏦 Withdrawal</h2>
+      <input id="upi" type="text" placeholder="Enter UPI ID" class="w-full border p-2 rounded mb-2"/>
+      <button onclick="withdraw()" class="w-full bg-blue-500 text-white py-2 rounded-lg">Withdraw</button>
+    </div>
+  </div>
+  <script src="firebase.js"></script>
+  <script>
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let balance = 0;
+    function updateBalance() {
+      document.getElementById("balance").innerText = "₹" + balance;
+    }
+
+    function claimReward() {
+      balance += 50;
+      updateBalance();
+      alert("🎉 You claimed ₹50!");
+    }
+
+    function loadTasks() {
+      const taskList = document.getElementById("taskList");
+      db.ref("channels").on("value", snapshot => {
+        taskList.innerHTML = "";
+        snapshot.forEach(child => {
+          const data = child.val();
+          const li = document.createElement("li");
+          li.className = "p-3 bg-gray-100 rounded flex justify-between items-center";
+          li.innerHTML = `<span>${data.title}</span> <a href="${data.link}" target="_blank" class="text-blue-500 underline">Join</a>`;
+          taskList.appendChild(li);
+        });
+      });
+    }
+    loadTasks();
+
+    function withdraw() {
+      const upi = document.getElementById("upi").value;
+      if (!upi) return alert("Enter UPI ID!");
+      alert("✅ Withdrawal request submitted for " + upi + ". Please wait 2-4 hours.");
+    }
+  </script>
+</body>
+</html>
